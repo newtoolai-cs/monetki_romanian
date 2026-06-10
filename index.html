@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TapPlay — Privește și Colecționează</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f7;
+    --bg-card: #ffffff;
+    --bg-card-2: #fafafa;
+    --border: #e8e8ec;
+    --text: #111111;
+    --text-muted: #888;
+    --text-dim: #aaa;
+
+    --tt-pink: #fe2c55;
+    --tt-cyan: #0cbfb9;
+    --tt-grad: linear-gradient(135deg, #25f4ee 0%, #fe2c55 100%);
+
+    --green: #00b86b;
+    --gold: #e8a900;
+    --gold-light: #fff3cc;
+
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--bg);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: rgba(245,245,247,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 50;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: var(--tt-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .topbar-right { display: flex; gap: 10px; align-items: center; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    background: var(--bg-card);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .icon-btn:hover { background: #f0f0f0; }
+  .icon-btn.notif { position: relative; }
+  .icon-btn.notif::after {
+    content: "";
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 8px; height: 8px;
+    background: var(--tt-pink);
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+
+  /* ===== BALANCE CARD ===== */
+  .balance-card {
+    margin: 16px;
+    padding: 22px;
+    background: linear-gradient(135deg, #fff0f3 0%, #fff8e1 50%, #e8f8ff 100%);
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(254,44,85,0.12);
+    box-shadow: 0 4px 20px rgba(254,44,85,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .balance-card::before {
+    content: "";
+    position: absolute;
+    top: -40%; right: -20%;
+    width: 55%; height: 180%;
+    background: radial-gradient(circle, rgba(254,44,85,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .balance-card::after {
+    content: "";
+    position: absolute;
+    bottom: -50%; left: -20%;
+    width: 55%; height: 180%;
+    background: radial-gradient(circle, rgba(37,244,238,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .balance-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+  .balance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative; z-index: 1;
+    margin-bottom: 4px;
+  }
+  .balance-amount {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #111;
+  }
+
+  /* COIN — big clickable */
+  .coin-big {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #fff9d6 0%, #ffd84d 28%, #f5a800 60%, #b87000 100%);
+    box-shadow:
+      inset 0 -3px 5px rgba(100,55,0,0.45),
+      inset 0 2px 3px rgba(255,255,255,0.7),
+      0 5px 18px rgba(240,160,0,0.5),
+      0 0 0 2px #c98a00;
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    user-select: none;
+  }
+  .coin-big:hover { transform: scale(1.1); box-shadow: inset 0 -3px 5px rgba(100,55,0,0.45), inset 0 2px 3px rgba(255,255,255,0.7), 0 8px 24px rgba(240,160,0,0.65), 0 0 0 2px #c98a00; }
+  .coin-big:active { transform: scale(0.95); }
+  .coin-big::before {
+    content: "";
+    position: absolute;
+    top: 17%; left: 20%;
+    width: 32%; height: 24%;
+    background: radial-gradient(ellipse, rgba(255,255,255,0.85) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: rotate(-25deg);
+  }
+  .coin-big::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(120,70,0,0.3);
+  }
+
+  /* inline coin */
+  .coin {
+    display: inline-block;
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #fff9d6 0%, #ffd84d 28%, #f5a800 60%, #b87000 100%);
+    box-shadow: inset 0 -1.5px 2px rgba(100,55,0,0.4), inset 0 1px 1.5px rgba(255,255,255,0.7), 0 2px 6px rgba(240,160,0,0.4), 0 0 0 1px #c98a00;
+    position: relative;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+  .coin::before {
+    content: "";
+    position: absolute;
+    top: 17%; left: 20%;
+    width: 32%; height: 24%;
+    background: radial-gradient(ellipse, rgba(255,255,255,0.85) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: rotate(-25deg);
+  }
+
+  /* clickable coin pill */
+  .coin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--gold-light);
+    border: 1.5px solid rgba(232,169,0,0.35);
+    border-radius: 100px;
+    padding: 5px 12px 5px 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .coin-pill:hover { background: #ffe9a0; border-color: rgba(232,169,0,0.6); transform: scale(1.04); }
+  .coin-pill:active { transform: scale(0.97); }
+  .coin-pill span { font-size: 13px; font-weight: 700; color: #7a5500; }
+
+  .balance-change {
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(0,184,107,0.1);
+    border: 1px solid rgba(0,184,107,0.2);
+    border-radius: 100px;
+    padding: 4px 10px;
+  }
+  .balance-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    position: relative; z-index: 1;
+  }
+  .balance-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    position: relative; z-index: 1;
+  }
+  .balance-btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 14px;
+    border: none;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .balance-btn.primary { background: var(--tt-pink); color: #fff; box-shadow: 0 4px 14px rgba(254,44,85,0.3); }
+  .balance-btn.primary:hover { background: #e82049; }
+  .balance-btn.secondary { background: rgba(0,0,0,0.06); color: #333; border: 1px solid rgba(0,0,0,0.08); }
+  .balance-btn.secondary:hover { background: rgba(0,0,0,0.1); }
+
+  /* ===== SECTION HEADER ===== */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 18px 12px;
+  }
+  .section-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; color: #111; }
+  .section-link { font-size: 13px; color: var(--tt-cyan); font-weight: 600; cursor: pointer; }
+
+  /* ===== TASKS ===== */
+  .tasks {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .task {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    transition: all 0.15s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .task:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-1px); }
+  .task.done { background: #f0fdf7; border-color: rgba(0,184,107,0.2); }
+
+  .task-icon {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .task-icon.pink { background: rgba(254,44,85,0.1); }
+  .task-icon.cyan { background: rgba(37,244,238,0.12); }
+  .task-icon.gold { background: rgba(232,169,0,0.12); }
+  .task-icon.green { background: rgba(0,184,107,0.1); }
+
+  .task.done .task-icon::after {
+    content: "";
+    position: absolute;
+    bottom: -2px; right: -2px;
+    width: 18px; height: 18px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+    border: 2px solid #f0fdf7;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-5' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-color: var(--green);
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .task-name { font-size: 14px; font-weight: 600; color: #111; }
+  .task-reward {
+    font-size: 13px; font-weight: 700;
+    color: #7a5500;
+    white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--gold-light);
+    border: 1px solid rgba(232,169,0,0.3);
+    border-radius: 100px;
+    padding: 3px 8px 3px 5px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .task-reward:hover { background: #ffe9a0; transform: scale(1.05); }
+  .task.done .task-reward { background: rgba(0,184,107,0.1); border-color: rgba(0,184,107,0.25); color: var(--green); }
+
+  .task-progress { display: flex; align-items: center; gap: 10px; }
+  .progress-bar {
+    flex: 1; height: 6px;
+    background: #eee;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .task.done .progress-bar { background: rgba(0,184,107,0.15); }
+  .progress-fill {
+    height: 100%;
+    background: var(--tt-grad);
+    border-radius: 3px;
+    transition: width 0.6s ease;
+    position: relative;
+  }
+  .progress-fill::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .task.done .progress-fill { background: var(--green); }
+  .task.done .progress-fill::after { display: none; }
+  .progress-text { font-size: 11px; color: var(--text-muted); font-weight: 600; min-width: 44px; text-align: right; }
+  .task.done .progress-text { color: var(--green); }
+
+  .task-action {
+    padding: 7px 14px;
+    background: var(--tt-pink);
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    font-family: inherit;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(254,44,85,0.3);
+  }
+  .task-action:hover { background: #e82049; transform: scale(1.05); }
+  .task-action.claimed { background: transparent; color: var(--green); border: 1px solid rgba(0,184,107,0.4); box-shadow: none; cursor: default; }
+  .task-action.claimed:hover { transform: none; }
+
+  /* ===== VIDEO FEED ===== */
+  .feed { padding: 0 16px 80px; display: flex; flex-direction: column; gap: 12px; }
+  .video-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    transition: all 0.15s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .video-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); transform: translateY(-2px); }
+
+  .video-thumb {
+    width: 108px; min-height: 148px;
+    flex-shrink: 0;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px;
+  }
+  .video-thumb.t1 { background: linear-gradient(135deg, #ffe0e7, #ffb3c1); }
+  .video-thumb.t2 { background: linear-gradient(135deg, #d0faf8, #b3e5fc); }
+  .video-thumb.t3 { background: linear-gradient(135deg, #fff3cd, #ffe0a0); }
+  .video-thumb.t4 { background: linear-gradient(135deg, #ede7ff, #d1c4f7); }
+  .video-thumb.t5 { background: linear-gradient(135deg, #d6f5e8, #b2edd4); }
+  .video-thumb.t6 { background: linear-gradient(135deg, #ffd6e7, #ffaace); }
+  .video-thumb.t7 { background: linear-gradient(135deg, #fff0d6, #ffd9a0); }
+
+  .video-thumb::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.15);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .play-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s; z-index: 2;
+  }
+  .play-overlay svg { filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3)); }
+  .video-card:hover .play-overlay { opacity: 1; }
+  .video-card:hover .video-thumb::after { opacity: 1; }
+
+  .video-duration {
+    position: absolute;
+    bottom: 7px; right: 7px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 10px; font-weight: 600;
+    z-index: 1;
+  }
+
+  .video-info {
+    flex: 1;
+    padding: 13px 13px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-width: 0;
+  }
+  .video-creator { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+  .creator-avatar {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--tt-grad);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .creator-name { font-size: 11px; color: var(--text-muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .video-title {
+    font-size: 13px; font-weight: 600; line-height: 1.35; margin-bottom: 7px; color: #111;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .video-stats { display: flex; gap: 9px; font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
+  .video-stats span { display: flex; align-items: center; gap: 3px; }
+
+  .video-reward-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+
+  /* Clickable coin reward pill */
+  .video-reward {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--gold-light);
+    border: 1.5px solid rgba(232,169,0,0.3);
+    padding: 4px 10px 4px 6px;
+    border-radius: 100px;
+    color: #7a5500;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .video-reward:hover { background: #ffe9a0; border-color: rgba(232,169,0,0.55); transform: scale(1.05); }
+  .video-reward:active { transform: scale(0.97); }
+
+  .watch-btn {
+    padding: 6px 13px;
+    background: var(--tt-pink);
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    font-family: inherit;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 2px 8px rgba(254,44,85,0.25);
+    white-space: nowrap;
+  }
+  .watch-btn:hover { background: #e82049; }
+  .watch-btn.watched { background: transparent; border: 1px solid rgba(0,184,107,0.4); color: var(--green); box-shadow: none; }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: sticky; bottom: 0;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding: 10px 0 14px;
+    z-index: 50;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--text-muted);
+    font-size: 10px; font-weight: 600;
+    cursor: pointer;
+    padding: 4px 12px;
+    transition: color 0.15s;
+  }
+  .nav-item svg { transition: transform 0.15s; }
+  .nav-item:hover svg { transform: scale(1.15); }
+  .nav-item.active { color: var(--tt-pink); }
+  .nav-item:hover:not(.active) { color: #444; }
+  .nav-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 90px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #fff;
+    border: 1.5px solid rgba(0,184,107,0.4);
+    color: #111;
+    padding: 11px 20px;
+    border-radius: 100px;
+    font-size: 14px; font-weight: 600;
+    z-index: 100;
+    opacity: 0;
+    transition: all 0.3s;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 28px rgba(0,184,107,0.2), 0 2px 8px rgba(0,0,0,0.08);
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .footer-disclaimer {
+    text-align: center;
+    color: rgba(0,0,0,0.18);
+    font-size: 9px;
+    padding: 16px 30px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="logo">TapPlay</div>
+    <div class="topbar-right">
+      <div class="icon-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </div>
+      <div class="icon-btn notif">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Balance card -->
+  <div class="balance-card">
+    <div class="balance-label">Soldul Tău</div>
+    <div class="balance-row">
+      <div class="balance-amount">
+        <span class="coin-big" id="coinBig" title="Apasă pentru a vedea soldul!"></span>
+        <span id="balanceCoins">12.470</span>
+      </div>
+      <div class="balance-change">▲ +320 azi</div>
+    </div>
+    <div class="balance-sub">monede · continuă să joci pentru a debloca mai multe recompense</div>
+    <div class="balance-actions">
+      <button class="balance-btn primary">Schimbă</button>
+      <button class="balance-btn secondary">Istoric</button>
+    </div>
+  </div>
+
+  <!-- Daily tasks -->
+  <div class="section-head">
+    <div class="section-title">Misiuni Zilnice</div>
+    <a class="section-link">Vezi toate →</a>
+  </div>
+  <div class="tasks" id="tasksList"></div>
+
+  <!-- Video feed -->
+  <div class="section-head">
+    <div class="section-title">Privește și Colecționează</div>
+    <a class="section-link">Actualizează ↻</a>
+  </div>
+  <div class="feed" id="videoFeed"></div>
+
+  <p class="footer-disclaimer">Demonstrație de design · Date simulate · Fără recompense reale</p>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <div class="nav-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/>
+        </svg>
+      </div>
+      <div>Acasă</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>
+        </svg>
+      </div>
+      <div>Misiuni</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+      </div>
+      <div>Privește</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>
+        </svg>
+      </div>
+      <div>Portofel</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>Eu</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="coin"></span>
+  <span id="toastText">+50 monede obținute!</span>
+</div>
+
+<script>
+  const tasks = [
+    { id:1, icon:'eye',    iconColor:'pink',  name:'Privește 50 de videoclipuri',               current:34, target:50, reward:200, unit:'' },
+    { id:2, icon:'share',  iconColor:'cyan',  name:'Distribuie 5 videoclipuri prietenilor',      current:7,  target:5,  reward:150, unit:'' },
+    { id:3, icon:'clock',  iconColor:'gold',  name:'Petrece 60 min în aplicație',                current:42, target:60, reward:300, unit:' min' },
+    { id:4, icon:'heart',  iconColor:'pink',  name:'Apreciază 20 de videoclipuri',               current:20, target:20, reward:100, unit:'' },
+    { id:5, icon:'chat',   iconColor:'cyan',  name:'Lasă 10 comentarii',                         current:3,  target:10, reward:120, unit:'' },
+    { id:6, icon:'music',  iconColor:'green', name:'Folosește 3 sunete în trend',                current:1,  target:3,  reward:180, unit:'' },
+    { id:7, icon:'fire',   iconColor:'gold',  name:'Menține o serie de 7 zile',                  current:5,  target:7,  reward:500, unit:' zile' }
+  ];
+
+  const svgIcons = {
+    eye: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+    share: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+    clock: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`,
+    heart: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>`,
+    chat: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`,
+    music: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+    fire: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c0 0-5 5-5 10a5 5 0 0010 0c0-2-1-4-2-5 0 2-1 3-3 3 2-3 0-8 0-8z"/></svg>`
+  };
+
+  const iconColors = { pink:'#fe2c55', cyan:'#0cbfb9', gold:'#e8a900', green:'#00b86b' };
+
+  const videos = [
+    { thumb:'t1', emoji:'🪩', creator:'@reinadelbaile', title:'Noul dans viral pe care trebuie să-l încerci în acest weekend',       views:'2,1M', likes:'340K', duration:'0:42', reward:15 },
+    { thumb:'t2', emoji:'🫕', creator:'@chef.miguel',   title:'Rețetă de mic dejun în 5 minute care îți va schimba dimineața',     views:'890K', likes:'125K', duration:'1:15', reward:20 },
+    { thumb:'t3', emoji:'🫠', creator:'@clubcomedia',   title:'Când câinele tău aude soneria la 6 dimineața',                       views:'3,4M', likes:'512K', duration:'0:28', reward:12 },
+    { thumb:'t4', emoji:'🕹️', creator:'@gamerpro',      title:'Jucătură incredibilă din turneul de ieri seară de neratat',          views:'670K', likes:'89K',  duration:'0:55', reward:18 },
+    { thumb:'t5', emoji:'🫧', creator:'@belleza.guru',  title:'Rutină glow-up cu doar 3 produse pe care le ai deja acasă',          views:'1,2M', likes:'210K', duration:'1:30', reward:25 },
+    { thumb:'t6', emoji:'🦊', creator:'@amantemascotas',title:'Cățelul meu întâlnește un pisoi pentru prima dată în viața lui',     views:'4,8M', likes:'720K', duration:'0:38', reward:15 },
+    { thumb:'t7', emoji:'🫀', creator:'@vidafit',       title:'Încearcă acest antrenament abdominal de 30 de secunde',              views:'950K', likes:'142K', duration:'0:30', reward:20 }
+  ];
+
+  function coinHTML(size=15) {
+    return `<span class="coin" style="width:${size}px;height:${size}px"></span>`;
+  }
+
+  function renderTasks() {
+    const list = document.getElementById('tasksList');
+    list.innerHTML = '';
+    tasks.forEach(t => {
+      const isDone = t.current >= t.target;
+      const pct = Math.min(100, (t.current / t.target) * 100);
+      const el = document.createElement('div');
+      el.className = 'task' + (isDone ? ' done' : '');
+      const iconSvg = svgIcons[t.icon] || '';
+      const coloredIcon = iconSvg.replace('stroke="currentColor"', `stroke="${iconColors[t.iconColor]}"`);
+      el.innerHTML = `
+        <div class="task-icon ${t.iconColor}">${coloredIcon}</div>
+        <div class="task-body">
+          <div class="task-title-row">
+            <span class="task-name">${t.name}</span>
+            <span class="task-reward">${coinHTML(13)} +${t.reward}</span>
+          </div>
+          <div class="task-progress">
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <span class="progress-text">${t.current}/${t.target}${t.unit}</span>
+          </div>
+        </div>
+        ${isDone ? `<button class="task-action${t.claimed?' claimed':''}" data-id="${t.id}">${t.claimed?'✓ Gata':'Revendică'}</button>` : ''}
+      `;
+      list.appendChild(el);
+    });
+    list.querySelectorAll('.task-action:not(.claimed)').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.dataset.id);
+        const task = tasks.find(t => t.id === id);
+        if (!task || task.claimed) return;
+        task.claimed = true;
+        addCoins(task.reward);
+        showToast(`+${task.reward} monede obținute!`);
+        renderTasks();
+      });
+    });
+  }
+
+  const watchedSet = new Set();
+  function renderVideos() {
+    const feed = document.getElementById('videoFeed');
+    feed.innerHTML = '';
+    videos.forEach((v, idx) => {
+      const initials = v.creator.replace('@','').slice(0,2).toUpperCase();
+      const watched = watchedSet.has(idx);
+      const el = document.createElement('div');
+      el.className = 'video-card';
+      el.innerHTML = `
+        <div class="video-thumb ${v.thumb}">
+          ${v.emoji}
+          <div class="play-overlay">
+            <svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="rgba(255,255,255,0.9)"/><polygon points="15,11 27,18 15,25" fill="#fe2c55"/></svg>
+          </div>
+          <span class="video-duration">${v.duration}</span>
+        </div>
+        <div class="video-info">
+          <div>
+            <div class="video-creator">
+              <div class="creator-avatar">${initials}</div>
+              <span class="creator-name">${v.creator}</span>
+            </div>
+            <div class="video-title">${v.title}</div>
+            <div class="video-stats">
+              <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${v.views}</span>
+              <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fe2c55" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l7.78-7.78a5.5 5.5 0 000-7.78z"/></svg>${v.likes}</span>
+            </div>
+          </div>
+          <div class="video-reward-row">
+            <div class="video-reward">${coinHTML(14)} +${v.reward} monede</div>
+            <button class="watch-btn${watched?' watched':''}" data-idx="${idx}">${watched?'✓ Văzut':'Privește'}</button>
+          </div>
+        </div>
+      `;
+      feed.appendChild(el);
+    });
+    feed.querySelectorAll('.watch-btn:not(.watched)').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.idx);
+        if (watchedSet.has(idx)) return;
+        watchedSet.add(idx);
+        const reward = videos[idx].reward;
+        addCoins(reward);
+        showToast(`+${reward} monede pentru vizionare!`);
+        const wt = tasks.find(t => t.id === 1);
+        if (wt && wt.current < wt.target) wt.current = Math.min(wt.target, wt.current + 1);
+        renderTasks(); renderVideos();
+      });
+    });
+  }
+
+  let balanceCoins = 12470;
+  function addCoins(n) {
+    balanceCoins += n;
+    document.getElementById('balanceCoins').textContent = balanceCoins.toLocaleString('ro-RO');
+    const coin = document.getElementById('coinBig');
+    coin.style.transform = 'scale(1.25)';
+    coin.style.boxShadow = 'inset 0 -3px 5px rgba(100,55,0,0.45), inset 0 2px 3px rgba(255,255,255,0.7), 0 10px 30px rgba(240,160,0,0.75), 0 0 0 2px #c98a00';
+    setTimeout(() => { coin.style.transform = ''; coin.style.boxShadow = ''; }, 400);
+  }
+
+  document.getElementById('coinBig').addEventListener('click', () => {
+    showToast(`Sold: ${balanceCoins.toLocaleString('ro-RO')} monede`);
+  });
+
+  let toastTimer;
+  function showToast(text) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastText').textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  renderTasks();
+  renderVideos();
+</script>
+</body>
+</html>
